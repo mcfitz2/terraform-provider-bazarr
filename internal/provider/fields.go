@@ -198,6 +198,12 @@ func settingsToState(ctx context.Context, dst attrSetter, fields []field, s clie
 			}
 			diags.Append(dst.SetAttribute(ctx, p, types.StringValue(str))...)
 		case kInt:
+			if str, ok := raw.(string); ok && str == "" {
+				// Bazarr keeps some unset numbers, such as a default
+				// profile, as an empty string.
+				diags.Append(setNull(ctx, dst, f)...)
+				continue
+			}
 			n, err := toInt64(raw)
 			if err != nil {
 				diags.AddAttributeError(p, "Unexpected value from Bazarr", fmt.Sprintf("%s: %v", f.Setting, err))

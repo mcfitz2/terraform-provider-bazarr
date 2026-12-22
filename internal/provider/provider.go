@@ -86,6 +86,8 @@ func (p *bazarrProvider) Resources(_ context.Context) []func() resource.Resource
 		newSonarrSettingsResource,
 		newRadarrSettingsResource,
 		newPlexSettingsResource,
+		newGeneralSettingsResource,
+		newLanguagesResource,
 	}
 }
 
