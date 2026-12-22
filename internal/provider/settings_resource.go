@@ -81,6 +81,7 @@ type settingsResource struct {
 	name   string // sonarr, radarr, plex
 	label  string
 	extra  string
+	desc   string // replaces the default description when set
 	fields []field
 }
 
@@ -105,6 +106,14 @@ func newPlexSettingsResource() resource.Resource {
 		extra: " Plex authentication (API key or OAuth token) is not managed: Bazarr encrypts it and it is set through the Plex sign-in in the UI."}
 }
 
+func newGeneralSettingsResource() resource.Resource {
+	return &settingsResource{name: "general", label: "General", fields: generalFields,
+		desc: "Bazarr's subtitle-handling settings from its general section (Settings > Subtitles, Providers, Scheduler and General): " +
+			"enabled providers, scores, upgrades, embedded subtitles, file placement, defaults for new series and movies, post-processing and updates. " +
+			"Singleton. Optional attributes left out of the configuration keep the value Bazarr already has. Destroying this resource only removes it from state. " +
+			"Not covered: host settings, the Sonarr/Radarr/Plex connections (their own resources), provider accounts and the external webhook."}
+}
+
 func (r *settingsResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
 	resp.TypeName = req.ProviderTypeName + "_" + r.name + "_settings"
 }
@@ -116,10 +125,14 @@ func (r *settingsResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 		Description:   fmt.Sprintf("Always %q.", r.name),
 		PlanModifiers: []planmodifier.String{stringplanmodifier.UseStateForUnknown()},
 	}
+	desc := r.desc
+	if desc == "" {
+		desc = fmt.Sprintf("Bazarr's %s connection settings (Settings > %s). Singleton. Optional attributes left out of the configuration keep the value Bazarr already has. "+
+			"Destroying this resource only removes it from state.%s", r.label, r.label, r.extra)
+	}
 	resp.Schema = schema.Schema{
-		Description: fmt.Sprintf("Bazarr's %s connection settings (Settings > %s). Singleton. Optional attributes left out of the configuration keep the value Bazarr already has. "+
-			"Destroying this resource only removes it from state.%s", r.label, r.label, r.extra),
-		Attributes: attrs,
+		Description: desc,
+		Attributes:  attrs,
 	}
 }
 

@@ -67,6 +67,18 @@ func (c *Client) GetSettings(ctx context.Context) (Settings, error) {
 	return out, nil
 }
 
+// GetJSON decodes the body of GET /api<path> into out.
+func (c *Client) GetJSON(ctx context.Context, path string, out any) error {
+	data, err := c.do(ctx, http.MethodGet, path, nil)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(data, out); err != nil {
+		return fmt.Errorf("decode %s: %w", path, err)
+	}
+	return nil
+}
+
 // PostSettings saves form values. Keys look like settings-<section>-<key>;
 // Bazarr only changes the keys it is sent.
 func (c *Client) PostSettings(ctx context.Context, form url.Values) error {
